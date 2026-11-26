@@ -31,6 +31,8 @@ let durataBianco = 2000;
 let durataRiacquistoTono = 7000;
 let raggioOrbita = 60;
 let marginePuntatore = 8;
+let distanzaPipetta = 100;
+let passaggiPipettaPerRipristino = 3;
 let tintaMassimaArcobaleno = 270;
 let luminositaMinimaGrigio = 0;
 let luminositaMassimaGrigio = 90;
@@ -69,9 +71,12 @@ let coloriTesto = [];
 let testoInScalaDiGrigi = false;
 let luminositaGrigiaTesto = 0;
 let puntatoreSullaFraseAttivatrice = false;
+let passaggiPipetta = 0;
+let pennelloAttivo = false;
+let tela;
 
 async function setup() {
-  createCanvas(800, 600);
+  tela = createCanvas(800, 600);
   colorMode(HSL, 360, 100, 100);
   font = await loadFont('BITTER-REGULAR.TTF');
   textFont(font);
@@ -112,6 +117,19 @@ function draw() {
   }
 
   let yRiga = height / 2;
+  let puntatoreNelRaggioTesto = mouseX >= xInizioRiga - distanzaPipetta
+    && mouseX <= xInizioRiga + larghezzaRiga + distanzaPipetta
+    && mouseY >= yRiga - dimensioneTesto / 2 - distanzaPipetta
+    && mouseY <= yRiga + dimensioneTesto / 2 + distanzaPipetta;
+  let puntatoreVicinoAlTesto = puntatoreNelRaggioTesto
+    && (
+      mouseX < xInizioRiga
+      || mouseX > xInizioRiga + larghezzaRiga
+      || mouseY < yRiga - dimensioneTesto / 2
+      || mouseY > yRiga + dimensioneTesto / 2
+    );
+  tela.elt.classList.toggle('cursore-pipetta', puntatoreVicinoAlTesto);
+
   let puntatoreDentro = mouseX >= xInizioParola - marginePuntatore
     && mouseX <= xInizioParola + larghezzaParola + marginePuntatore
     && mouseY >= yRiga - dimensioneTesto / 2 - marginePuntatore
@@ -248,10 +266,21 @@ function draw() {
     && mouseY <= yRiga + dimensioneTesto / 2 + marginePuntatore;
 
   if (puntatoreDentroFraseAttivatrice && !puntatoreSullaFraseAttivatrice) {
-    luminositaGrigiaTesto = random(luminositaMinimaGrigio, luminositaMassimaGrigio);
-    testoInScalaDiGrigi = true;
+    if (pennelloAttivo) {
+      testoInScalaDiGrigi = false;
+      passaggiPipetta = 0;
+      pennelloAttivo = false;
+    } else {
+      luminositaGrigiaTesto = random(luminositaMinimaGrigio, luminositaMassimaGrigio);
+      testoInScalaDiGrigi = true;
+      passaggiPipetta++;
+      if (passaggiPipetta >= passaggiPipettaPerRipristino) {
+        pennelloAttivo = true;
+      }
+    }
   }
   puntatoreSullaFraseAttivatrice = puntatoreDentroFraseAttivatrice;
+  tela.elt.classList.toggle('cursore-pennello', pennelloAttivo && puntatoreVicinoAlTesto);
 
   let x = xInizioRiga;
   for (let i = 0; i < testo.length; i++) {

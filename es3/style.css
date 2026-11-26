@@ -14,3 +14,11 @@ body {
 canvas {
   display: block;
 }
+
+canvas.cursore-pipetta {
+  cursor: url("pipetta.svg") 5 27, crosshair;
+}
+
+canvas.cursore-pennello {
+  cursor: url("pennello.svg") 12 2, crosshair;
+}
